@@ -15,7 +15,6 @@ try:
     # Charger le pipeline (modèle)
     pipeline = joblib.load(pipeline_path)  # Charger le modèle enregistré dans le fichier .joblib
     print("Pipeline chargé avec succès!")  # Afficher un message si le modèle est chargé avec succès
-
     # Charger le seuil optimal
     optimal_threshold = joblib.load(optimal_threshold_path)  # Charger le seuil optimal à partir du fichier
     print("Seuil optimal chargé avec succès!")  # Afficher un message si le seuil optimal est chargé avec succès
@@ -78,16 +77,12 @@ def predict(client_id: int):  # La fonction prend un paramètre client_id qui es
         
         # Préparer les features pour la prédiction, en supprimant la colonne 'SK_ID_CURR' qui n'est pas nécessaire
         features = client_data.drop(columns=['SK_ID_CURR'])
-        
         # Utiliser le pipeline pour prédire la probabilité que le client ait des difficultés de paiement
         proba = pipeline.predict_proba(features)[0][1]  # La probabilité du client d'appartenir à la classe 1 (difficultés de paiement)
-        
         # Appliquer le seuil optimal pour décider si le client est à risque (classe 1) ou non (classe 0)
         classe_predite = 1 if proba >= optimal_threshold else 0
-        
         # Calculer le risque en pourcentage (probabilité * 100)
         risque_pourcentage = proba * 100
-        
         # Formater le résultat sous forme de chaîne de caractères pour l'affichage
         resultat = f"Client numéro : {client_id}\n"
         resultat += f"Il y a {risque_pourcentage:.1f}% de risques que le client ait des difficultés de paiement\n"
@@ -97,12 +92,3 @@ def predict(client_id: int):  # La fonction prend un paramètre client_id qui es
         
     except Exception as e:
         return {"error": f"Erreur lors de la prédiction : {str(e)}"}  # En cas d'erreur, retourner un message d'erreur
-
-
-
-
-
-
-
-
-

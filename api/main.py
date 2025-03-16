@@ -84,10 +84,14 @@ def predict(client_id: int):  # La fonction prend un paramètre client_id qui es
         # Calculer le risque en pourcentage (probabilité * 100)
         risque_pourcentage = proba * 100
         # Formater le résultat sous forme de chaîne de caractères pour l'affichage
-        resultat = f"Client numéro : {client_id}\n"
-        resultat += f"Il y a {risque_pourcentage:.1f}% de risques que le client ait des difficultés de paiement\n"
-        resultat += f"Classe après application du seuil optimisé ({optimal_threshold}): {classe_predite}"
-        
+        #resultat = f"Client numéro : {client_id}"
+        #resultat += f"Il y a {risque_pourcentage:.1f}% de risques que le client ait des difficultés de paiement"
+        #resultat += f"Classe après application du seuil optimisé ({optimal_threshold}): {classe_predite}"
+        resultat = {
+                    "Client numéro": client_id,
+                    "risque_pourcentage": f"Il y a {risque_pourcentage:.1f}% de risques que le client ait des difficultés de paiement",
+                    "classe": f"Classe après application du seuil optimisé ({optimal_threshold}): {classe_predite}"
+                    }
         return resultat  # Retourner le résultat final de la prédiction sous forme de texte
         
     except Exception as e:

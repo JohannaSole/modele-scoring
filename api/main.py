@@ -3,12 +3,11 @@ import os  # Pour interagir avec le système d'exploitation, comme les fichiers 
 import joblib  # Pour charger et sauvegarder les modèles de machine learning
 import pandas as pd  # Pour manipuler les données sous forme de DataFrame (structure de données utilisée pour le traitement de données)
 from fastapi import FastAPI  # FastAPI est utilisé pour créer l'API Web
-import datetime  # Pour travailler avec les dates et heures
+import datetime  # Pour travailler avec les dates et heures 
 
 # Chemins des fichiers et dossiers
-base_dir = r"C:\Users\joan6\OneDrive\Bureau\Projets\Projet_7_Sole_Johanna"  # Définir le répertoire de base où se trouvent les fichiers
-pipeline_path = os.path.join(base_dir, "mon_pipeline_lgbm_opti.joblib")  # Chemin complet du fichier du modèle LightGBM
-optimal_threshold_path = os.path.join(base_dir, "optimal_threshold.joblib")  # Chemin complet du fichier contenant le seuil optimal
+pipeline_path = os.path.join(os.path.dirname(__file__), "..", "mon_pipeline_lgbm_opti.joblib")
+optimal_threshold_path = os.path.join(os.path.dirname(__file__), "..", "optimal_threshold.joblib")
 
 # Charger le pipeline et le seuil optimal 
 try:
@@ -18,7 +17,6 @@ try:
     # Charger le seuil optimal
     optimal_threshold = joblib.load(optimal_threshold_path)  # Charger le seuil optimal à partir du fichier
     print("Seuil optimal chargé avec succès!")  # Afficher un message si le seuil optimal est chargé avec succès
-    
 except FileNotFoundError as e:
     print(f"Fichier introuvable : {e}")  # Afficher un message d'erreur si un fichier n'est pas trouvé
 except Exception as e:
@@ -27,7 +25,7 @@ except Exception as e:
 # Charger les données des clients
 try:
     # Chemin des données des clients
-    data_path = r"C:\Users\joan6\OneDrive\Bureau\Projets\Projet_7_Sole_Johanna\api_data.pkl"  # Définir le chemin complet vers le fichier de données des clients
+    data_path = os.path.join(os.path.dirname(__file__), "..", "api_data.pkl")
     clients_data = pd.read_pickle(data_path)  # Charger les données clients depuis le fichier pickle
     print("Données clients chargées avec succès!")  # Afficher un message si le chargement des données est réussi
     print(f"Chemin utilisé : {data_path}")  # Afficher le chemin utilisé pour charger les données (utile pour le débogage)

@@ -10,7 +10,7 @@ base_dir = r"C:\Users\joan6\OneDrive\Bureau\Projets\Projet_7_Sole_Johanna"  # D�
 pipeline_path = os.path.join(base_dir, "mon_pipeline_lgbm_opti.joblib")  # Chemin complet du fichier du modèle LightGBM
 optimal_threshold_path = os.path.join(base_dir, "optimal_threshold.joblib")  # Chemin complet du fichier contenant le seuil optimal
 
-# Charger le pipeline et le seuil optimal
+# Charger le pipeline et le seuil optimal 
 try:
     # Charger le pipeline (modèle)
     pipeline = joblib.load(pipeline_path)  # Charger le modèle enregistré dans le fichier .joblib
@@ -18,14 +18,11 @@ try:
     # Charger le seuil optimal
     optimal_threshold = joblib.load(optimal_threshold_path)  # Charger le seuil optimal à partir du fichier
     print("Seuil optimal chargé avec succès!")  # Afficher un message si le seuil optimal est chargé avec succès
+    
 except FileNotFoundError as e:
-    print(f" Fichier introuvable : {e}")  # Afficher un message d'erreur si un fichier n'est pas trouvé
+    print(f"Fichier introuvable : {e}")  # Afficher un message d'erreur si un fichier n'est pas trouvé
 except Exception as e:
-    print(f" Une erreur est survenue : {e}")  # Afficher un message d'erreur pour toute autre exception
-
-# Vérification de la réussite du chargement
-print("Pipeline et seuil optimal chargés avec succès!")  # Afficher un message indiquant que le pipeline et le seuil optimal ont été chargés
-
+    print(f"Une erreur est survenue : {e}")  # Afficher un message d'erreur pour toute autre exception
 
 # Charger les données des clients
 try:

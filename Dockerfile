@@ -1,6 +1,6 @@
-# Utiliser l'image officielle Python 3.13
+# Utiliser l'image officielle Python 3.12
 # https://hub.docker.com/_/python
-FROM python:3.13-slim
+FROM python:3.12-slim
 
 # Définir le répertoire de travail dans le conteneur
 WORKDIR /app

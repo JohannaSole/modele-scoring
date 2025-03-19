@@ -33,11 +33,11 @@ jobs:
     - name: Construire et pousser l'image Docker
       if: success()  # Si les tests passent, on construit l'image Docker
       env:
-        REGISTRY_USERNAME: ${{ secrets.AZURE_REGISTRY_USERNAME }} # Le nom d'utilisateur pour se connecter au registre Docker Azure.
-        REGISTRY_PASSWORD: ${{ secrets.AZURE_REGISTRY_PASSWORD }} # Le mot de passe pour se connecter au registre Docker Azure.
+        REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }} # Le nom d'utilisateur pour se connecter au registre Docker Azure.
+        REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} # Le mot de passe pour se connecter au registre Docker Azure.
       run: |
         docker build -t projet7registry.azurecr.io/imageprojet7:${{ github.sha }} . # Construire l'image Docker.
-        echo $AZURE_REGISTRY_PASSWORD | docker login projet7registry.azurecr.io -u $AZURE_REGISTRY_USERNAME --password-stdin # Connexion au registre Docker.
+        echo $REGISTRY_PASSWORD | docker login projet7registry.azurecr.io -u $REGISTRY_USERNAME --password-stdin # Connexion au registre Docker.
         docker push projet7registry.azurecr.io/imageprojet7:${{ github.sha }} # Pousse l'image construite vers le registre Azure.
 
     - name: Déployer sur Azure App Service 

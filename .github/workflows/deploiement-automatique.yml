@@ -1,0 +1,49 @@
+name: Déploiement Automatique sur Azure
+
+on:
+  push:
+    branches: [ main ]  # Le workflow sera déclenché dès que du code est poussé sur la branche "main".
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest  # Le système où ça va tourner (Linux dans ce cas)
+
+    steps:
+    - uses: actions/checkout@v2  # Récupérer le code source du dépôt GitHub
+    
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.12'  # Version de Python
+
+    - name: Installer les dépendances
+      run: |
+        python -m pip install --upgrade pip  # Met à jour pip (le gestionnaire de paquets Python).
+        pip install -r requirements.txt  # Installe toutes les dépendances définies dans requirements.txt.
+
+    - name: Exécuter les tests  # Cette étape exécute les tests unitaires avec pytest.
+      run: |
+        pytest tests/test_api.py --maxfail=5 --disable-warnings
+
+    - name: Login to Azure # Cette étape permet de se connecter à Azure.
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }} # Utilise le secret AZURE_CREDENTIALS stocké dans GitHub Actions pour l'authentification.
+
+    - name: Construire et pousser l'image Docker
+      if: success()  # Si les tests passent, on construit l'image Docker
+      env:
+        REGISTRY_USERNAME: ${{ secrets.AZURE_REGISTRY_USERNAME }} # Le nom d'utilisateur pour se connecter au registre Docker Azure.
+        REGISTRY_PASSWORD: ${{ secrets.AZURE_REGISTRY_PASSWORD }} # Le mot de passe pour se connecter au registre Docker Azure.
+      run: |
+        docker build -t projet7registry.azurecr.io/imageprojet7:${{ github.sha }} . # Construire l'image Docker.
+        echo $AZURE_REGISTRY_PASSWORD | docker login projet7registry.azurecr.io -u $AZURE_REGISTRY_USERNAME --password-stdin # Connexion au registre Docker.
+        docker push projet7registry.azurecr.io/imageprojet7:${{ github.sha }} # Pousse l'image construite vers le registre Azure.
+
+    - name: Déployer sur Azure App Service 
+      if: success()  # Si tout se passe bien, on déploie sur Azure
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: 'projet-api'  # Le nom de l'app sur Azure
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }} # Le profil de publication pour déployer l'application.
+        images: 'projet7registry.azurecr.io/imageprojet7:${{ github.sha }}' # L'image Docker à déployer.

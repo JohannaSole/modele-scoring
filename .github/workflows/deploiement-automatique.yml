@@ -23,7 +23,7 @@ jobs:
 
     - name: Exécuter les tests  # Cette étape exécute les tests unitaires avec pytest.
       run: |
-        python -m pytest tests/test_api.py --maxfail=5 --disable-warnings
+        python -m pytest tests/test_api.py --maxfail=5 -v
 
     - name: Login to Azure # Cette étape permet de se connecter à Azure.
       uses: azure/login@v1

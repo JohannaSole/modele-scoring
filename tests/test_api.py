@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 
 # Ajouter le chemin du dossier parent (racine du projet) au sys.path
 # Cela permet de pouvoir importer des modules situés dans le dossier parent du fichier courant
@@ -16,6 +17,10 @@ from sklearn.pipeline import Pipeline
 
 # Importer les variables nécessaires depuis le fichier principal de l'API
 from api.main import pipeline, optimal_threshold, clients_data, app
+
+# Charger la configuration du modèle
+with open("model_features_config.json", "r") as f:
+    model_config = json.load(f)
 
 # Test sur le chargement du pipeline
 def test_pipeline_loaded():
@@ -47,11 +52,25 @@ def test_clients_data_not_empty():
     # Vérifie que la colonne 'SK_ID_CURR' est présente dans les colonnes des données clients
     assert 'SK_ID_CURR' in clients_data.columns, "La colonne SK_ID_CURR est manquante dans les données clients"
 
-# Fixture pour créer un client de test pour l'API
-@pytest.fixture
-def client():
-    # Retourne un client de test qui permettra d'effectuer des requêtes HTTP sur l'application FastAPI
-    return TestClient(app)  # Création du client de test
+def test_clients_data_structure():
+    # Charger la configuration attendue (features et types)
+    expected_features = model_config["expected_features"]
+    expected_dtypes = model_config["expected_dtypes"]
+    ignore_columns = model_config["ignore_columns"]
+
+    # Filtrer les données clients en retirant les colonnes à ignorer
+    api_data_filtered = clients_data.drop(columns=ignore_columns)
+
+    # Vérifier que toutes les colonnes attendues sont présentes
+    assert set(api_data_filtered.columns) == set(expected_features), \
+        f"Différence dans les colonnes : {set(api_data_filtered.columns) ^ set(expected_features)}"
+
+    # Vérifier que les types de colonnes correspondent aux attentes
+    for feature in expected_features:
+        actual_dtype = str(api_data_filtered[feature].dtype)
+        expected_dtype = expected_dtypes[feature]
+        assert actual_dtype == expected_dtype, \
+            f"Type incorrect pour {feature}: {actual_dtype} au lieu de {expected_dtype}"
 
 # Test de la route racine "/"
 def test_root(client):
@@ -74,6 +93,12 @@ def test_model_info(client):
     assert "model_loaded" in json_data  
     # Vérifie que la clé "loaded_at" existe dans la réponse
     assert "loaded_at" in json_data  
+
+# Fixture pour créer un client de test pour l'API
+@pytest.fixture
+def client():
+    # Retourne un client de test qui permettra d'effectuer des requêtes HTTP sur l'application FastAPI
+    return TestClient(app)  # Création du client de test
 
 # Test de la route "/predict/" avec un ID client valide
 def test_predict_valid_client(client):

@@ -4,6 +4,10 @@ import joblib  # Pour charger et sauvegarder les modèles de machine learning
 import pandas as pd  # Pour manipuler les données sous forme de DataFrame (structure de données utilisée pour le traitement de données)
 from fastapi import FastAPI  # FastAPI est utilisé pour créer l'API Web
 import datetime  # Pour travailler avec les dates et heures 
+import json
+
+with open("model_features_config.json", "r") as f:
+    model_config = json.load(f)
 
 # Chemins des fichiers et dossiers
 pipeline_path = os.path.join(os.path.dirname(__file__), "..", "mon_pipeline_lgbm_opti.joblib")
@@ -56,38 +60,34 @@ def get_model_info():
     return info  # Retourner le dictionnaire contenant les informations sur l'état du modèle
 
 # Route POST pour faire des prédictions
-@app.post("/predict/")  # Cette route est accessible via la méthode POST à l'URL "/predict/"
-def predict(client_id: int):  # La fonction prend un paramètre client_id qui est un entier (ID du client)
+@app.post("/predict/")
+def predict(client_id: int):
     try:
-        # Vérifier si les données des clients sont disponibles
         if clients_data is None:
-            return {"error": "Données clients non disponibles"}  # Si les données sont absentes, retourner une erreur
+            return {"error": "Données clients non disponibles"}
         
-        # Filtrer les données pour obtenir celles du client en fonction de son ID
         client_data = clients_data[clients_data['SK_ID_CURR'] == client_id]
         
-        # Si les données du client sont vides (ID non trouvé), retourner une erreur
         if client_data.empty:
-            return {"error": f"Client {client_id} introuvable"}  # Message d'erreur si l'ID du client est introuvable
+            return {"error": f"Client {client_id} introuvable"}
         
-        # Préparer les features pour la prédiction, en supprimant la colonne 'SK_ID_CURR' qui n'est pas nécessaire
-        features = client_data.drop(columns=['SK_ID_CURR'])
-        # Utiliser le pipeline pour prédire la probabilité que le client ait des difficultés de paiement
-        proba = pipeline.predict_proba(features)[0][1]  # La probabilité du client d'appartenir à la classe 1 (difficultés de paiement)
-        # Appliquer le seuil optimal pour décider si le client est à risque (classe 1) ou non (classe 0)
+        # Utiliser uniquement les colonnes attendues par le modèle
+        features = client_data[model_config["expected_features"]]
+        
+        # Vérification optionnelle pour s'assurer que les colonnes sont correctes
+        assert features.columns.tolist() == model_config["expected_features"], \
+            "Les colonnes ne correspondent pas aux attentes du modèle"
+        
+        proba = pipeline.predict_proba(features)[0][1]
         classe_predite = 1 if proba >= optimal_threshold else 0
-        # Calculer le risque en pourcentage (probabilité * 100)
         risque_pourcentage = proba * 100
-        # Formater le résultat sous forme de chaîne de caractères pour l'affichage
-        #resultat = f"Client numéro : {client_id}"
-        #resultat += f"Il y a {risque_pourcentage:.1f}% de risques que le client ait des difficultés de paiement"
-        #resultat += f"Classe après application du seuil optimisé ({optimal_threshold}): {classe_predite}"
+        
         resultat = {
-                    "Client numéro": client_id,
-                    "risque_pourcentage": f"Il y a {risque_pourcentage:.1f}% de risques que le client ait des difficultés de paiement",
-                    "classe": f"Classe après application du seuil optimisé ({optimal_threshold}): {classe_predite}"
-                    }
-        return resultat  # Retourner le résultat final de la prédiction sous forme de texte
+            "Client numéro": client_id,
+            "risque_pourcentage": f"Il y a {risque_pourcentage:.1f}% de risques que le client ait des difficultés de paiement",
+            "classe": f"Classe après application du seuil optimisé ({optimal_threshold}): {classe_predite}"
+        }
+        return resultat
         
     except Exception as e:
-        return {"error": f"Erreur lors de la prédiction : {str(e)}"}  # En cas d'erreur, retourner un message d'erreur
+        return {"error": f"Erreur lors de la prédiction : {str(e)}"}

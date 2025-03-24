@@ -52,7 +52,7 @@ OpenclassroomProjet7/
 ├── .dockerignore  # Fichiers à ignorer dans le build Docker
 ├── Dockerfile  # Instructions pour construire l'image Docker
 ├── requirements.txt  # Dépendances Python du projet
-├── rapport_data_drift_toutes_features.html # Rapport du data drift
+├── Sole_Johanna_4_Tableau_HTML_data_drift_evidently_022025.html # Rapport du data drift
 └──.gitignore  # Fichier de configuration Git qui spécifie les fichiers et dossiers à ignorer
 ```
 
